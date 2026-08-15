@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# PyCharm
+.idea/
+
+# OpenCV / video data
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Images / datasets
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# ML models
+*.pt
+*.onnx
+
+# YOLO outputs
+runs/
+results/
+outputs/
+
+# OS
+.DS_Store
+Thumbs.db
