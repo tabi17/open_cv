@@ -38,7 +38,7 @@ position_filter = PositionKalmanFilter()
 # centroid_tracker = CentroidTracker()
 
 missed_frames = 0
-max_missed_frames = 10  
+max_missed_frames = 10
 
 motion_estimator = CameraMotionEstimator()
 
@@ -77,6 +77,7 @@ while True:
         current_fps = 1 / dt
         fps = 0.9 * fps + 0.1 * current_fps
 
+
     previous_frame_time = current_time
 
     h_min = cv2.getTrackbarPos("H Min", "HSV Controls")
@@ -103,6 +104,7 @@ while True:
 
         x, y, w, h = cv2.boundingRect(largest_contour)
 
+        #
         cx = x + w // 2
         cy = y + h // 2
 

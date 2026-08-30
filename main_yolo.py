@@ -41,6 +41,8 @@ export_interval = 0.1
 exported_rows = []
 
 
+
+
 topdown_map = TopDownMap()
 
 topdown_writer = cv2.VideoWriter(

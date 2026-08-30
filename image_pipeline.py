@@ -17,6 +17,7 @@ if frame is None:
 
 print("Shape of the frame:",frame.shape)
 
+
 # small = cv2.resize(frame, (640, 480))
 
 # small = cv2.resize(
