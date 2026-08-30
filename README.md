@@ -1,482 +1,513 @@
-OpenCV Football Tracking \& Computer Vision
+# OpenCV Football Tracking & Computer Vision
 
+A hands-on computer vision project built with **Python and OpenCV**, developed progressively from basic image processing to real-time football detection, tracking, motion analysis, camera geometry, filtering, and YOLO-based object detection.
 
+The main goal is to detect a football from an **RGB camera** and estimate its **position, movement, velocity, and trajectory** relative to the camera, with the longer-term objective of predicting its next movement.
 
-A hands-on computer vision project built with Python and OpenCV, developed as a progression from basic image processing to real-time football detection, tracking, motion analysis, camera geometry, filtering, and object detection with YOLO.
+---
 
+## Project Overview
 
-
-The main goal of the project is to detect a football from an RGB camera and estimate its position, movement and trajectory relative to the camera, with the longer-term goal of predicting its next movement.
-
-
-
-Project Overview
-
-
-
-This project was developed step by step, starting with fundamental OpenCV techniques and gradually introducing more advanced computer vision and mathematical concepts.
-
-
+This project was developed step by step, starting with fundamental OpenCV techniques and gradually introducing more advanced computer vision, geometry, linear algebra, and state-estimation concepts.
 
 The development process included:
 
+* Image and video processing
+* HSV-based object detection
+* Morphological image processing
+* Contour detection
+* Object tracking
+* Motion and velocity estimation
+* Camera geometry and perspective projection
+* Distance estimation using the pinhole camera model
+* Trajectory visualization
+* Exponential smoothing
+* Kalman filtering
+* Camera stabilization
+* Top-down mapping
+* YOLO-based object detection and tracking
 
+The focus was not only on using computer vision libraries, but also on understanding the **mathematical concepts behind the implemented methods**.
 
-Image and video processing
+---
 
-HSV-based object detection
+## Development Pipeline
 
-Morphological image processing
+The project evolved from simple image processing into a complete detection and tracking pipeline:
 
-Contour detection
-
-Object tracking
-
-Motion and velocity estimation
-
-Camera geometry and perspective projection
-
-Distance estimation using the pinhole camera model
-
-Trajectory visualization
-
-Exponential smoothing
-
-Kalman filtering
-
-Camera stabilization and top-down mapping
-
-YOLO-based object detection and tracking
-
-
-
-The project focuses on understanding not only how to use computer vision libraries, but also the mathematics and reasoning behind the implemented methods.
-
-
-
-Development Pipeline
-
-
-
-The project evolved through the following pipeline:
-
-
-
+```text
 RGB Camera / Video
-
-&#x20;       │
-
-&#x20;       ▼
-
+        │
+        ▼
 Image Preprocessing
-
-&#x20;       │
-
-&#x20;       ▼
-
+        │
+        ▼
 HSV / YOLO Detection
-
-&#x20;       │
-
-&#x20;       ▼
-
+        │
+        ▼
 Ball Detection
-
-&#x20;       │
-
-&#x20;       ▼
-
+        │
+        ▼
 Object Tracking
-
-&#x20;       │
-
-&#x20;       ▼
-
-Position \& Motion Estimation
-
-&#x20;       │
-
-&#x20;       ├──► Velocity
-
-&#x20;       ├──► Trajectory
-
-&#x20;       └──► Distance / Depth
-
-&#x20;       │
-
-&#x20;       ▼
-
+        │
+        ▼
+Position & Motion Estimation
+        │
+        ├──► Velocity
+        ├──► Trajectory
+        └──► Distance / Depth
+        │
+        ▼
 Filtering
-
-&#x20;       │
-
-&#x20;       └──► Kalman Filter
-
-&#x20;       │
-
-&#x20;       ▼
-
+        │
+        └──► Kalman Filter
+        │
+        ▼
 Prediction
+```
 
-1\. Image Processing
+---
 
+# 1. Image Processing
 
+The first stage focused on understanding the fundamental image-processing operations required for computer vision.
 
-The first stage focused on understanding the basic tools required for computer vision.
+### Techniques explored
 
+* Reading images and videos
+* Webcam capture
+* Resizing
+* Cropping
+* Image rotation
+* Grayscale conversion
+* Gaussian blur
+* HSV color space
+* Binary thresholding
+* Canny edge detection
 
+These operations form the foundation for the later object-detection and tracking pipeline.
 
-Techniques explored include:
+### Basic Processing Pipeline
 
-
-
-Reading images and videos
-
-Webcam capture
-
-Resizing and cropping
-
-Image rotation
-
-Grayscale conversion
-
-Gaussian blur
-
-HSV color space
-
-Binary thresholding
-
-Canny edge detection
-
-
-
-These operations provide the foundation for the later detection and tracking pipeline.
-
-
-
-2\. HSV Ball Detection
-
-
-
-The first football detection approach uses the ball's color.
-
-
-
-The image is converted from RGB/BGR into HSV, where the Hue, Saturation and Value components can be controlled independently.
-
-
-
-Interactive trackbars were implemented to adjust the HSV thresholds in real time.
-
-
-
-Camera Frame
-
-&#x20;    ↓
-
+```text
+Input Image
+     │
+     ▼
+Resize / Crop
+     │
+     ▼
 Gaussian Blur
+     │
+     ▼
+Color Conversion
+     │
+     ▼
+Thresholding / Edge Detection
+     │
+     ▼
+Processed Image
+```
 
-&#x20;    ↓
+---
 
+# 2. HSV Ball Detection
+
+The first football-detection approach was based on the **color of the ball**.
+
+The image is converted from BGR to HSV, allowing the **Hue, Saturation, and Value** components to be controlled independently.
+
+Interactive OpenCV trackbars were implemented to adjust the HSV thresholds in real time.
+
+### Detection Pipeline
+
+```text
+Camera Frame
+     │
+     ▼
+Gaussian Blur
+     │
+     ▼
 BGR → HSV
-
-&#x20;    ↓
-
+     │
+     ▼
 HSV Threshold
-
-&#x20;    ↓
-
+     │
+     ▼
 Binary Mask
-
-&#x20;    ↓
-
+     │
+     ▼
 Morphological Operations
-
-&#x20;    ↓
-
+     │
+     ▼
 Contours
-
-&#x20;    ↓
-
+     │
+     ▼
 Ball Detection
+```
 
+### Morphological Processing
 
+Two morphological operations are used to improve the binary mask:
 
-Morphological opening and closing are used to remove small noise and fill gaps in the detected region.
+**Opening**
 
+Removes small isolated regions and noise.
 
+```text
+Erosion → Dilation
+```
 
-The largest valid contour is then selected and used to estimate the ball's position.
+**Closing**
 
+Fills small gaps and holes inside detected regions.
 
+```text
+Dilation → Erosion
+```
 
-3\. Object Tracking
+After the mask is cleaned, contours are extracted using OpenCV.
 
+The largest valid contour is selected and used to estimate the ball's position.
 
+---
 
-Once the ball is detected, its position is tracked from frame to frame.
+# 3. Object Tracking
 
+Once the ball is detected, its position can be tracked from frame to frame.
 
+The tracking system maintains information such as:
 
-The tracking system keeps information about:
+* Current position
+* Previous position
+* Movement direction
+* Distance travelled
+* Movement trail
+* Frame rate
+* Estimated velocity
 
+### Tracking Concept
 
+```text
+Frame N
+   │
+   ▼
+Ball Position
+   │
+   ▼
+Frame N + 1
+   │
+   ▼
+New Ball Position
+   │
+   ▼
+Compare Positions
+   │
+   ├──► Direction
+   ├──► Distance
+   └──► Velocity
+```
 
-Current position
+A trajectory trail is displayed to visualize the movement of the ball over time.
 
-Previous position
+The movement is initially measured in **image/pixel coordinates**.
 
-Movement direction
+---
 
-Distance travelled
+# 4. Camera Geometry & Distance Estimation
 
-Movement trail
+The project then moves from simple 2D tracking toward understanding the relationship between the camera and the real-world position of the ball.
 
-Frame rate
+The **pinhole camera model** is used to estimate the distance between the camera and the football.
 
+The relationship is based on similar triangles:
 
+```text
+        Real object size
+Z  ∝  ───────────────────
+        Image object size
+```
 
-A trajectory trail is displayed to visualize the ball's movement.
+Using the pinhole camera model:
 
-
-
-The system also estimates velocity from the change in pixel position over time.
-
-
-
-4\. Camera Geometry \& Distance Estimation
-
-
-
-The project then moves from simple pixel tracking toward understanding the 3D relationship between the camera and the ball.
-
-
-
-The pinhole camera model is used to estimate the distance between the camera and the ball.
-
-
-
-The approach is based on the relationship:
-
-
-
-&#x20;       Real object size
-
-Distance ────────────────
-
-&#x20;       Image object size
-
-
-
-Using similar triangles:
-
-
-
+```text
 Z = (f × H) / h
+```
 
+Where:
 
+| Symbol | Meaning                                 |
+| ------ | --------------------------------------- |
+| `Z`    | Estimated distance from the camera      |
+| `f`    | Camera focal length                     |
+| `H`    | Real-world diameter of the ball         |
+| `h`    | Detected diameter of the ball in pixels |
 
-where:
+### Concepts Introduced
 
+* Focal length
+* Perspective projection
+* Similar triangles
+* Image coordinates
+* Camera coordinates
+* Depth estimation
+* Pinhole camera model
 
+This allows the detected size of the ball in the image to be related to its approximate distance from the camera.
 
-Z = estimated distance from the camera
+---
 
-f = camera focal length
-
-H = real-world ball diameter
-
-h = detected ball diameter in pixels
-
-
-
-This introduces the concepts of:
-
-
-
-Focal length
-
-Perspective projection
-
-Similar triangles
-
-Image coordinates
-
-Camera coordinates
-
-Depth estimation
-
-5\. Motion Analysis
-
-
+# 5. Motion Analysis
 
 The movement of the ball is analyzed using its detected position over time.
 
+For two consecutive positions:
 
+```text
+(x₁, y₁) → (x₂, y₂)
+```
 
-The system calculates:
+the displacement is calculated as:
 
-
-
+```text
 Δx = x₂ - x₁
-
 Δy = y₂ - y₁
+```
 
+The total pixel displacement is:
 
+```text
+d = √(Δx² + Δy²)
+```
 
-and the pixel displacement:
+Velocity can then be estimated using the elapsed time:
 
+```text
+v = d / Δt
+```
 
+Where:
 
-distance = √(Δx² + Δy²)
+* `d` = displacement
+* `Δt` = time between measurements
+* `v` = estimated velocity
 
+The horizontal and vertical displacement can also be used to determine the approximate direction of movement.
 
+> **Note:** At this stage, velocity is primarily expressed in image/pixel coordinates. Converting it into real-world velocity requires reliable camera calibration and depth estimation.
 
-Velocity is then estimated using the elapsed time between frames:
+---
 
+# 6. Smoothing
 
+Raw measurements from a camera can be noisy because of:
 
-velocity = distance / Δt
+* Detection inaccuracies
+* Lighting changes
+* Camera noise
+* Small changes in the detected contour
+* Frame-to-frame variation
 
+To make the measurements more stable, **exponential smoothing** is applied.
 
+A smoothed value can be represented as:
 
-The system also determines the approximate movement direction from the horizontal and vertical displacement.
+```text
+Sₜ = αXₜ + (1 - α)Sₜ₋₁
+```
 
+Where:
 
+* `Xₜ` = current measurement
+* `Sₜ₋₁` = previous smoothed value
+* `Sₜ` = new smoothed value
+* `α` = smoothing factor
 
-6\. Smoothing
+A higher `α` reacts faster to new measurements, while a lower `α` produces stronger smoothing.
 
+---
 
+# 7. Kalman Filter
 
-Raw measurements from a camera are noisy.
-
-
-
-To make the estimated movement more stable, exponential smoothing is applied to measurements such as position and velocity.
-
-
-
-This reduces small frame-to-frame fluctuations while still allowing the system to respond to real movement.
-
-
-
-7\. Kalman Filter
-
-
-
-A Kalman filter was introduced to improve tracking and prediction.
-
-
+A **Kalman filter** was introduced to improve tracking and prediction.
 
 Instead of relying only on the current detected position, the filter maintains an internal estimate of the system's state.
 
+A simplified state vector can contain:
 
+```text
+x = [x, y, vx, vy]ᵀ
+```
 
-A simplified state can contain:
+Where:
 
+* `x, y` = ball position
+* `vx, vy` = ball velocity
 
+### Kalman Filter Cycle
 
-\[x, y, vx, vy]
+```text
+        ┌─────────────┐
+        │  Prediction │
+        └──────┬──────┘
+               │
+               ▼
+        ┌─────────────┐
+        │ Measurement │
+        └──────┬──────┘
+               │
+               ▼
+        ┌─────────────┐
+        │  Correction │
+        └──────┬──────┘
+               │
+               ▼
+          New State
+               │
+               └──────────────► Prediction
+```
 
+The prediction step estimates where the ball should be based on its previous state.
 
+The correction step uses the newly detected position to update that estimate.
 
-where:
+This allows the system to maintain a more stable estimate when measurements are noisy or temporarily unavailable.
 
+---
 
-
-x, y = ball position
-
-vx, vy = ball velocity
-
-
-
-The Kalman filter alternates between two main steps:
-
-
-
-Prediction
-
-&#x20;    ↓
-
-Measurement
-
-&#x20;    ↓
-
-Correction
-
-&#x20;    ↓
-
-Prediction
-
-&#x20;    ↓
-
-...
-
-
-
-This allows the system to continue estimating the ball's position even when measurements are noisy or temporarily unreliable.
-
-
-
-8\. Top-Down Mapping \& Stabilization
-
-
+# 8. Top-Down Mapping & Stabilization
 
 Perspective makes movement in the camera image difficult to interpret directly.
 
+Additional experiments were performed with **camera stabilization** and **top-down representations**.
 
+The objective is to transform the observed scene into a representation where movement can be analyzed more easily.
 
-Additional experiments were therefore made with camera stabilization and top-down representations.
+### Concepts explored
 
+* Perspective transformation
+* Homogeneous coordinates
+* Coordinate transformations
+* Camera motion
+* Top-down mapping
+* Image-to-world relationships
 
+The top-down representation provides a more intuitive way of analyzing movement across the observed area.
 
-The goal is to transform the observed scene into a representation that makes movement easier to analyze.
+---
 
+# 9. YOLO Object Detection
 
-
-This introduces concepts such as:
-
-
-
-Perspective transformation
-
-Homogeneous coordinates
-
-Coordinate transformations
-
-Camera motion
-
-Top-down mapping
-
-9\. YOLO Object Detection
-
-
-
-The final stage moves from manually defined HSV color thresholds toward machine-learning-based object detection.
-
-
+The final stage moves from manually defined HSV color thresholds toward **machine-learning-based object detection**.
 
 YOLO is used to detect the football directly from the image.
 
+Unlike HSV segmentation, which relies on predefined color ranges, YOLO learns visual features from training data.
+
+This makes the approach more suitable for different:
+
+* Lighting conditions
+* Backgrounds
+* Camera views
+* Ball appearances
+
+### HSV vs YOLO
+
+| HSV Detection                         | YOLO Detection                    |
+| ------------------------------------- | --------------------------------- |
+| Color-based                           | Learned visual features           |
+| No training required                  | Requires training data/model      |
+| Simple and fast                       | More robust to appearance changes |
+| Sensitive to lighting                 | Better adaptability               |
+| Works well in controlled environments | More suitable for complex scenes  |
+
+The YOLO-based tracker represents the next step toward a more robust real-time football tracking system.
+
+---
+
+# 10. Overall System
+
+The different stages can be combined into a larger computer-vision pipeline:
+
+```text
+                RGB Camera
+                    │
+                    ▼
+             Image Preprocessing
+                    │
+                    ▼
+           ┌───────────────────┐
+           │   Ball Detection  │
+           │                   │
+           │   HSV     YOLO    │
+           └─────────┬─────────┘
+                     │
+                     ▼
+                 Tracking
+                     │
+                     ▼
+            Position Estimation
+                     │
+          ┌──────────┼──────────┐
+          ▼          ▼          ▼
+      Velocity    Distance   Trajectory
+          │          │          │
+          └──────────┼──────────┘
+                     ▼
+                  Filtering
+                     │
+                     ▼
+              Kalman Prediction
+                     │
+                     ▼
+             Future Movement
+```
+
+---
+
+# Technologies
+
+### Programming
+
+* Python
+* NumPy
+* OpenCV
+
+### Computer Vision
+
+* Image preprocessing
+* HSV segmentation
+* Thresholding
+* Morphological operations
+* Contour detection
+* Edge detection
+* Object tracking
+* Motion estimation
+* Perspective projection
+* Camera geometry
+
+### Filtering & Prediction
+
+* Exponential smoothing
+* Kalman filtering
+
+### Object Detection
+
+* YOLO
+
+---
 
 
-Compared with HSV detection, YOLO can learn visual features instead of relying only on a predefined color range.
 
+# Limitations
 
+The current system still has several limitations.
 
-This provides a more general approach for detecting the ball under different:
+HSV detection depends strongly on lighting conditions and the selected color thresholds. Pixel-based velocity is affected by perspective, camera movement, and frame rate.
 
+Distance estimation depends on camera calibration and assumptions about the real-world size of the ball.
 
+The Kalman filter improves the tracking estimate, but accurate football trajectory prediction requires a more complete physical model and reliable observations.
 
-Lighting conditions
+The YOLO approach also depends on the quality and variety of the training data.
 
-Backgrounds
-
-Camera views
-
-Ball appearances
-
-
-
-The YOLO-based tracker is intended as a step toward a more robust real-time football tracking and prediction system.
-
+---
